@@ -678,7 +678,7 @@
                   (skill-tests--contribution
                    contributions
                    "skill-selected-second"))
-                   "aggregate limits prevent excess instruction injection"))))
+                 "aggregate limits prevent excess instruction injection"))))
            (call-with-skill-logical-turn
             (user-message-input-create :text "Exercise the selection cap.")
             (lambda ()
