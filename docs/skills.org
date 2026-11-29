@@ -122,6 +122,9 @@ still be selected.
   changed =SKILL.md= is rehashed and reconverted before its current Markdown
   body is injected.
 - Selected Skills stack in catalog order.
+- A selected Skill remains injected on later provider requests in the same logical
+  turn. Run any setup or bootstrap command in its body once for that logical turn
+  and reuse the result instead of rerunning it on every request.
 - Child agents may load Skills only when their role permits =skill.load=.
 
 * Diagnostics

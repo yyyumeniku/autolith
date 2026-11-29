@@ -649,16 +649,20 @@
                        (skill-catalog-for-configuration configuration))
                      (first
                        (skill-catalog-find catalog "first"))
+                     (first-instruction
+                       (skill--explicit-instruction
+                        first
+                        (skill-metadata-read first)))
                      (first-size
-                       (length
-                        (skill--explicit-instruction
-                         first
-                         (skill-metadata-read first))))
+                       (length first-instruction))
                      (*skill-selection-character-limit* first-size)
                      (contributions
                        (skill-request-contributions
                         configuration
                         conversation)))
+                (test-assert
+                 (search "Run any setup or bootstrap action" first-instruction)
+                 "selected Skill setup actions run once per logical turn")
                 (test-assert
                  (skill-tests--contribution
                   contributions
@@ -674,7 +678,7 @@
                   (skill-tests--contribution
                    contributions
                    "skill-selected-second"))
-                 "aggregate limits prevent excess instruction injection"))))
+                   "aggregate limits prevent excess instruction injection"))))
            (call-with-skill-logical-turn
             (user-message-input-create :text "Exercise the selection cap.")
             (lambda ()

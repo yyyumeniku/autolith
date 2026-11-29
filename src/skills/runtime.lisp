@@ -219,7 +219,7 @@ bundled, then the configured extra skill roots in their given order."
 (defun skill--explicit-instruction (metadata instructions)
   "Return a request-local contribution containing selected INSTRUCTIONS."
   (format nil
-          "Skill ~A is selected for this request. Its complete current instruction body from ~A follows. Apply it for this request only; do not carry it into later turns unless selected again.~2%~A"
+          "Skill ~A is selected for this logical turn. Its complete current instruction body from ~A follows. Apply it for the logical turn only; do not carry it into later turns unless selected again. Run any setup or bootstrap action in these instructions once for the logical turn and reuse its result on later provider requests instead of rerunning it each time the body is injected.~2%~A"
           (skill-metadata-name metadata)
           (namestring (skill-metadata-pathname metadata))
           instructions))
