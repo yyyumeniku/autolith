@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Run this checkout with disposable configuration, data, state, and cache roots.
+set -euo pipefail
+
+repo_root=$(CDPATH= cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+tmp=$(mktemp -d "/tmp/autolith-clean.XXXXXX")
+active_core=${AUTOLITH_ACTIVE_CORE:-${XDG_DATA_HOME:-$HOME/.local/share}/${AUTOLITH_DIRECTORY_NAME:-autolith}/active/autolith-active.core}
+
+export XDG_CONFIG_HOME="$tmp/config" XDG_DATA_HOME="$tmp/data"
+export XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache"
+unset AUTOLITH_SITE_CONFIG_ROOT AUTOLITH_MODEL AUTOLITH_MODEL_PROVIDER AUTOLITH_REASONING_EFFORT
+
+if [[ -f $active_core ]]; then
+  run() { "$repo_root/bin/autolith" "$@"; }
+  export AUTOLITH_ACTIVE_CORE="$active_core"
+else
+  run() { "$repo_root/bin/autolith" --from-source "$@"; }
+fi
+
+cleanup() { set +e; run stop >/dev/null 2>&1; rm -rf "$tmp"; }
+trap cleanup EXIT HUP INT TERM
+
+run "$@"

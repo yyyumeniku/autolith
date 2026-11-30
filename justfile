@@ -68,7 +68,22 @@ build:
     @if [[ -f .autolith-toolchain && $(<.autolith-toolchain) == nix ]]; then nix build .; else ./script/bootstrap; fi
 
 run *args:
-    @if [[ -f .autolith-toolchain && $(<.autolith-toolchain) == nix ]]; then nix run . -- {{args}}; else ./bin/autolith {{args}}; fi
+    #!/usr/bin/env bash
+    set -euo pipefail
+    args=({{args}})
+    clean=false
+    forwarded=()
+    for arg in "${args[@]}"; do
+      if [[ $arg == "--clean" ]]; then clean=true; else forwarded+=("$arg"); fi
+    done
+    set -- ${forwarded[@]+"${forwarded[@]}"}
+    if [[ $clean == true ]]; then
+      exec ./script/autolith-clean "$@"
+    elif [[ -f .autolith-toolchain && $(<.autolith-toolchain) == nix ]]; then
+      exec nix run . -- "$@"
+    else
+      exec ./bin/autolith "$@"
+    fi
 
 check *args:
     ./script/check {{args}}
@@ -84,3 +99,6 @@ fix:
 
 recovery:
     ./script/build-recovery
+
+clean *args:
+    @just run --clean {{args}}
